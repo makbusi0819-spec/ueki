@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>植木算 れんしゅうアプリ【塾レベル】</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#e0f4ff;--grass:#d4f0a0;--card:#fffdf5;--text:#2d2a22;--teal:#34d399;--coral:#ff7c5b;--shadow:0 4px 0 #b5a88a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'M PLUS Rounded 1c',sans-serif;background:linear-gradient(180deg,var(--sky) 0%,var(--grass) 100%);min-height:100vh;color:var(--text);padding-bottom:60px;}
+header{background:linear-gradient(135deg,#4ade80,#22d3ee);padding:14px 16px 20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.12);position:relative;overflow:hidden;}
+header::after{content:"🌳🌳🌳🌳🌳🌳🌳🌳🌳🌳🌳🌳🌳";position:absolute;bottom:-4px;left:0;right:0;font-size:20px;letter-spacing:-4px;pointer-events:none;}
+header h1{font-family:'Kaisei Decol',serif;font-size:1.5rem;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,0.15);letter-spacing:2px;}
+header p{color:#ecfdf5;font-size:0.8rem;margin-top:4px;}
+.tabs{display:flex;gap:6px;padding:16px 12px 0;max-width:740px;margin:0 auto;}
+.tab{flex:1;padding:10px 4px;border:3px solid #b5a88a;border-bottom:none;border-radius:12px 12px 0 0;background:#e8e0cc;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.82rem;font-weight:700;color:#7a6f5a;transition:all 0.2s;line-height:1.3;}
+.tab.active{background:var(--card);color:var(--text);border-color:#7a6f5a;transform:translateY(3px);}
+.tab:hover:not(.active){background:#f0e8d0;}
+.panel{display:none;max-width:740px;margin:0 auto;background:var(--card);border:3px solid #7a6f5a;border-radius:0 0 20px 20px;padding:20px 16px;box-shadow:var(--shadow);}
+.panel.active{display:block;}
+
+/* LEARN */
+.lb{background:#fff;border:2px solid #d0c8b0;border-radius:14px;padding:14px;margin-bottom:16px;}
+.lb h2{font-family:'Kaisei Decol',serif;font-size:1rem;color:#3b82f6;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.vrow{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:10px 0 6px;padding:8px;background:#f0fdf4;border-radius:10px;min-height:46px;font-size:1.5rem;}
+.fb{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:0.88rem;font-weight:700;line-height:1.7;}
+.fb .em{color:#dc2626;font-size:1.1em;}
+.tip{background:#eff6ff;border-left:4px solid #3b82f6;padding:7px 10px;border-radius:0 8px 8px 0;font-size:0.82rem;color:#1e40af;margin-top:6px;line-height:1.6;}
+.tape-vis{display:flex;align-items:center;margin:10px 0;flex-wrap:nowrap;overflow-x:auto;padding:6px 0;}
+.tape-seg{background:#86efac;border:2px solid #16a34a;border-radius:6px;height:32px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#166534;min-width:50px;}
+.tape-lap{background:#fca5a5;border:2px solid #dc2626;border-radius:4px;height:32px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#991b1b;min-width:20px;margin-left:-12px;}
+
+/* QUIZ */
+.diff-select{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.diff-btn{flex:1;min-width:80px;padding:10px 6px;border:2px solid #d0c8b0;border-radius:10px;background:#fff;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.82rem;font-weight:700;color:#888;transition:all 0.15s;line-height:1.5;text-align:center;}
+.diff-btn.sel-easy{background:#dcfce7;border-color:#16a34a;color:#15803d;}
+.diff-btn.sel-hard{background:#fef3c7;border-color:#d97706;color:#92400e;}
+.diff-btn.sel-juku{background:#fce7f3;border-color:#db2777;color:#831843;}
+.diff-btn.sel-mix{background:#ede9fe;border-color:#7c3aed;color:#4c1d95;}
+.start-btn{display:block;width:100%;padding:13px;background:linear-gradient(135deg,#4ade80,#22d3ee);border:none;border-radius:12px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 0 #059669;transition:all 0.15s;margin-bottom:12px;}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #059669;}
+.miss-info{display:none;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:9px 12px;font-size:0.85rem;font-weight:700;color:#92400e;margin-bottom:8px;}
+.miss-start-btn{display:none;width:100%;padding:11px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:none;border-radius:12px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.95rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 0 #b45309;transition:all 0.15s;}
+.miss-start-btn:hover{transform:translateY(-2px);}
+.quiz-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;}
+.qctr{font-weight:700;font-size:0.88rem;flex:1;}
+.score-badge{background:var(--teal);color:#fff;padding:4px 12px;border-radius:20px;font-size:0.82rem;font-weight:700;}
+.pbar{height:9px;background:#e5e7eb;border-radius:10px;margin-bottom:12px;overflow:hidden;}
+.pfill{height:100%;background:linear-gradient(90deg,#4ade80,#22d3ee);border-radius:10px;transition:width 0.4s ease;}
+.miss-banner{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:0.85rem;font-weight:700;color:#92400e;display:none;}
+.miss-banner.show{display:block;}
+.qcard{background:#fff;border:3px solid #d0c8b0;border-radius:14px;padding:16px;margin-bottom:12px;}
+.qbadge{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+.qtype{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.7rem;font-weight:800;letter-spacing:0.5px;}
+.be{background:#dcfce7;color:#166534;}
+.bh{background:#fef3c7;color:#92400e;}
+.bj{background:#fce7f3;color:#831843;}
+.dlabel{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.68rem;font-weight:700;}
+.dl-e{background:#d1fae5;color:#065f46;}
+.dl-h{background:#fef9c3;color:#78350f;}
+.dl-j{background:#fdf2f8;color:#831843;}
+.qtext{font-size:0.95rem;font-weight:700;line-height:1.75;margin-bottom:10px;}
+.qvis{margin:6px 0 12px;padding:10px;background:#f9fafb;border-radius:10px;min-height:40px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:1.3rem;overflow-x:auto;}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.cbtn{padding:12px 6px;border:3px solid #d0c8b0;border-radius:12px;background:#fff;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;transition:all 0.15s;box-shadow:0 3px 0 #b5a88a;}
+.cbtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #b5a88a;background:#fef9e7;}
+.cbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #b5a88a;}
+.cbtn.correct{background:#dcfce7;border-color:#16a34a;color:#15803d;}
+.cbtn.wrong{background:#fee2e2;border-color:#dc2626;color:#b91c1c;}
+.cbtn:disabled{cursor:default;}
+.feedback{margin-top:10px;padding:11px 12px;border-radius:12px;font-weight:700;font-size:0.88rem;display:none;line-height:1.75;}
+.feedback.show{display:block;}
+.feedback.ok{background:#dcfce7;border:2px solid #86efac;color:#166534;}
+.feedback.ng{background:#fee2e2;border:2px solid #fca5a5;color:#991b1b;}
+.nxtbtn{display:none;width:100%;margin-top:9px;padding:12px;background:linear-gradient(135deg,#4ade80,#22d3ee);border:none;border-radius:12px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.95rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 0 #059669;transition:all 0.15s;}
+.nxtbtn.show{display:block;}
+.nxtbtn:hover{transform:translateY(-2px);}
+.rscreen{text-align:center;padding:26px 14px;display:none;}
+.rscreen.show{display:block;}
+.rscreen .big{font-size:3.2rem;margin-bottom:8px;}
+.rscreen h2{font-family:'Kaisei Decol',serif;font-size:1.4rem;margin-bottom:6px;}
+.rscreen p{color:#666;margin-bottom:16px;font-size:0.92rem;}
+.rbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.rbtn{padding:11px 20px;border:none;border-radius:12px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:0.95rem;font-weight:800;color:#fff;cursor:pointer;transition:all 0.15s;}
+.rbtn:hover{transform:translateY(-2px);}
+.btn-retry{background:var(--coral);box-shadow:0 4px 0 #c04a2e;}
+.btn-miss{background:#f59e0b;box-shadow:0 4px 0 #b45309;}
+.btn-miss.hidden{display:none!important;}
+.hint-box{background:#f0f9ff;border:2px solid #7dd3fc;border-radius:10px;padding:9px 12px;margin:8px 0 12px;font-size:0.82rem;color:#0369a1;line-height:1.6;display:none;}
+.hint-box.show{display:block;}
+.hint-btn{background:none;border:2px solid #7dd3fc;border-radius:8px;padding:4px 12px;font-size:0.78rem;font-weight:700;color:#0369a1;cursor:pointer;margin-bottom:10px;}
+.hint-btn:hover{background:#e0f2fe;}
+@media(max-width:480px){
+  header h1{font-size:1.2rem;}
+  .choices{grid-template-columns:1fr;}
+  .tab{font-size:0.75rem;padding:8px 3px;}
+  .diff-btn{font-size:0.75rem;padding:8px 3px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌲 植木算 チャレンジ！【塾レベル】</h1>
+  <p>基礎から塾の応用問題まで！</p>
+</header>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('learn')">📖 学ぶ</button>
+  <button class="tab" onclick="switchTab('quiz')">✏️ 問題をとく</button>
+</div>
+
+<!-- LEARN -->
+<div class="panel active" id="panel-learn">
+
+  <div class="lb">
+    <h2><span>🔑</span> まずはこれを覚えよう！公式まとめ</h2>
+    <div class="fb">
+      いちれつ（両はしあり）：本数 ＝ 間の数 <span class="em">＋1</span><br>
+      いちれつ（両はしなし）：本数 ＝ 間の数 <span class="em">－1</span><br>
+      えんけい・まわり　　　：本数 ＝ 間の数 <span class="em">（そのまま）</span><br>
+      間の数 ＝ 全体の長さ ÷ 間かく
+    </div>
+  </div>
+
+  <div class="lb">
+    <h2><span>🌳</span> ①「片がわ」に植えるとき</h2>
+    <p>道の片がわだけに植えるとき、公式は同じ。<br>道の<b>両がわ</b>なら本数を2倍する！</p>
+    <div class="vrow" id="vb"></div>
+    <div class="fb">
+      片がわ：本数 ＝ 間の数 ＋ 1（両はしあり）<br>
+      両がわ：本数 ＝ （間の数 ＋ 1）<span class="em">× 2</span>
+    </div>
+    <div class="tip">💡 例：60mの道に3m間かく（片がわ・両はしあり）<br>60÷3＝20、20＋1＝<strong>21本</strong></div>
+  </div>
+
+  <div class="lb">
+    <h2><span>📏</span> ②テープをのりしろでつなぐ問題</h2>
+    <p>テープを重ねてつなぐとき、つなぎ目（のりしろ）の分だけ短くなる！</p>
+    <div class="tape-vis" id="vtape"></div>
+    <div class="fb">
+      全体の長さ ＝ 1本の長さ × 本数 <span class="em">－ のりしろ × （本数 − 1）</span><br>
+      のりしろの数 ＝ 本数 − 1（つなぎ目の数）
+    </div>
+    <div class="tip">💡 例：12cmのテープ5本をのりしろ1cmでつなぐ<br>12×5 − 1×4 ＝ 60 − 4 ＝ <strong>56cm</strong></div>
+  </div>
+
+  <div class="lb">
+    <h2><span>🏡</span> ③電柱と木の問題</h2>
+    <p>電柱と木が交互に並ぶとき、間の数に注目しよう！</p>
+    <div class="vrow" id="vdenchu"></div>
+    <div class="fb">
+      電柱 ← 木が〇本 → 電柱 のとき：<br>
+      全体の間の数 ＝ 木の本数 <span class="em">＋ 1</span><br>
+      距離 ＝ 間かく × （木の本数 ＋ 1）
+    </div>
+    <div class="tip">💡 例：電柱間に木が10本、間かく5mのとき<br>5 × (10+1) ＝ 5 × 11 ＝ <strong>55m</strong></div>
+  </div>
+
+  <div class="lb">
+    <h2><span>🌸</span> ④木と木の間にさらに木を植える</h2>
+    <p>桜の間にさらに別の木を植えるような問題！</p>
+    <div class="fb">
+      桜がn本（いちれつ・両はしあり）のとき：<br>
+      桜の間の数 ＝ n − 1<br>
+      各間にm本植えると：追加の木 ＝ <span class="em">m × （n − 1）本</span>
+    </div>
+    <div class="tip">💡 例：桜25本（12m間かく）の各間に、3mおきでつつじを植える<br>各間に：12÷3−1＝<strong>3本</strong>のつつじ<br>合計：3×24＝<strong>72本</strong></div>
+  </div>
+
+  <div class="lb">
+    <h2><span>🔄</span> ⑤植え替え問題</h2>
+    <p>間かくを変えて植え替えるとき、新しい本数から今ある本数を引く！</p>
+    <div class="fb">
+      追加で必要な本数 ＝ 新しい間かくでの本数 <span class="em">－ 今ある本数</span><br>
+      ※「今ある木はそのまま使える」ことがある！
+    </div>
+    <div class="tip">💡 例：6m間かく（両はしあり）で植えてある道を4m間かくに植え替え<br>新：(道の長さ÷4)＋1、旧：(道の長さ÷6)＋1、差が追加本数</div>
+  </div>
+
+  <div class="lb">
+    <h2><span>📐</span> ⑥図形（E字など）の植木算</h2>
+    <p>図形のまわりに間かく〇cmでご石を並べるとき：<br>
+    かどのご石は2つの辺で共有されるので、数えすぎないように注意！</p>
+    <div class="fb">
+      各辺に置くご石の数 ＝ 辺の長さ ÷ 間かく ＋ 1（端を含む）<br>
+      合計 ＝ 各辺の合計 <span class="em">－ 重複するかどの数</span>
+    </div>
+    <div class="tip">💡 直線の連続なら、交点・かどの数だけ引く！<br>
+    「途切れのない1本の線」ならかど数＝交差点数－1など</div>
+  </div>
+
+</div>
+
+<!-- QUIZ -->
+<div class="panel" id="panel-quiz">
+  <div id="setup-sc">
+    <div style="font-weight:700;margin-bottom:10px;font-size:0.92rem;">📊 むずかしさを選んでね</div>
+    <div class="diff-select">
+      <button class="diff-btn sel-easy" id="db-easy" onclick="selDiff('easy')">🟢 基礎<br><span style="font-size:0.7rem;font-weight:400">標準問題</span></button>
+      <button class="diff-btn" id="db-hard" onclick="selDiff('hard')">🔶 応用<br><span style="font-size:0.7rem;font-weight:400">少し難しい</span></button>
+      <button class="diff-btn" id="db-juku" onclick="selDiff('juku')">🌸 塾レベル<br><span style="font-size:0.7rem;font-weight:400">テストと同じ</span></button>
+      <button class="diff-btn" id="db-mix"  onclick="selDiff('mix')">🟣 まぜこぜ<br><span style="font-size:0.7rem;font-weight:400">全部ランダム</span></button>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">▶ スタート！</button>
+    <div class="miss-info" id="miss-info">⚠️ まちがえた問題が <span id="miss-count-setup">0</span> 問あります！</div>
+    <button class="miss-start-btn" id="miss-start-btn" onclick="startMissReview()">❌ まちがい直しをする</button>
+  </div>
+
+  <div id="quiz-area" style="display:none;">
+    <div class="miss-banner" id="miss-banner">📝 まちがい直しモードです！まちがえた問題をもう一度とくよ</div>
+    <div class="quiz-top">
+      <span class="qctr" id="qctr">第1問</span>
+      <span class="score-badge">⭐ <span id="score-disp">0</span>点</span>
+    </div>
+    <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+    <div class="qcard">
+      <div class="qbadge">
+        <span class="qtype" id="qtype"></span>
+        <span class="dlabel" id="qlevel"></span>
+      </div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qvis" id="qvis"></div>
+      <button class="hint-btn" id="hint-btn" onclick="showHint()">💡 ヒントを見る</button>
+      <div class="hint-box" id="hint-box"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="nxtbtn" id="nxtbtn" onclick="nextQ()">つぎの問題へ →</button>
+    </div>
+  </div>
+
+  <div class="rscreen" id="rscreen">
+    <div class="big" id="remoji"></div>
+    <h2 id="rtitle"></h2>
+    <p id="rmsg"></p>
+    <div class="rbtns">
+      <button class="rbtn btn-retry" onclick="backSetup()">🔄 もう一度</button>
+      <button class="rbtn btn-miss hidden" id="res-miss-btn" onclick="startMissReview()">❌ まちがい直し</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== LEARN VISUALS =====
+(function(){
+  let h='';
+  for(let i=0;i<7;i++){h+=`<span>🌳</span>`;if(i<6)h+=`<span style="font-size:0.55rem;color:#f97316;margin:0 1px">—</span>`;}
+  document.getElementById('vb').innerHTML=h;
+})();
+(function(){
+  const el=document.getElementById('vtape');
+  let h='<div style="display:flex;align-items:center;">';
+  for(let i=0;i<4;i++){
+    if(i>0) h+=`<div class="tape-lap" style="width:18px;">のり</div>`;
+    h+=`<div class="tape-seg" style="width:56px;${i>0?'margin-left:-2px':''}">12cm</div>`;
+  }
+  h+='</div>';
+  el.innerHTML=h;
+})();
+(function(){
+  let h='<span style="font-size:1.8rem">🏠</span>';
+  for(let i=0;i<4;i++){
+    h+=`<span style="font-size:0.55rem;color:#f97316;margin:0 1px">—5m—</span>`;
+    h+=`<span style="font-size:1.5rem">🌳</span>`;
+    h+=`<span style="font-size:0.55rem;color:#f97316;margin:0 1px">—5m—</span>`;
+  }
+  h+='<span style="font-size:1.8rem">🏠</span>';
+  document.getElementById('vdenchu').innerHTML=h;
+})();
+
+// ===== HELPERS =====
+function treeStr(n){let s='';for(let i=0;i<n;i++){s+='🌳';if(i<n-1)s+=' ';}return s;}
+function tapeVis(len,n,lap){
+  let h='<div style="display:flex;align-items:center;flex-wrap:nowrap;">';
+  for(let i=0;i<n;i++){
+    if(i>0)h+=`<div style="background:#fca5a5;border:1px solid #dc2626;border-radius:3px;height:28px;width:16px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#991b1b;flex-shrink:0;margin-left:-2px;">${lap}</div>`;
+    h+=`<div style="background:#86efac;border:2px solid #16a34a;border-radius:5px;height:28px;min-width:44px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#166534;flex-shrink:0;${i>0?'margin-left:-2px':''}">${len}cm</div>`;
+  }
+  h+='</div>';
+  return h;
+}
+function patStr(items,count){
+  let s='';
+  for(let i=0;i<count;i++)s+=`<span style="border:2px solid #e5e7eb;border-radius:7px;padding:2px 5px;background:#fff;font-size:1rem;">${items[i%items.length]}</span>`;
+  s+=`<span style="color:#888;margin-left:2px;">…</span>`;
+  return s;
+}
+
+// ===== QUESTIONS =====
+const EASY=[
+  {cat:'植木（両はしあり）',diff:'easy',pts:10,
+   q:'長さ60mの道のかたがわに、はしからはしまで3m間かくで木を植えます。両はしにも植えると、木は全部で何本必要ですか？',
+   vis:el=>{el.innerHTML=treeStr(7);},
+   hint:'間の数＝60÷3。両はしありは間の数＋1。',
+   ch:['19本','20本','21本','22本'],ans:2,
+   exp:'間の数＝60÷3＝20。両はしありなので、20＋1＝<strong>21本</strong> ✅'},
+  {cat:'植木（両はしあり）',diff:'easy',pts:10,
+   q:'長さ80mの道に4m間かくで木を植えます（両はしにも植える）。木は何本ですか？',
+   vis:el=>{el.innerHTML=treeStr(6);},
+   hint:'間の数＝80÷4。',
+   ch:['19本','20本','21本','22本'],ans:2,
+   exp:'間の数＝80÷4＝20。20＋1＝<strong>21本</strong> ✅'},
+  {cat:'植木（両はしあり）',diff:'easy',pts:10,
+   q:'木を7本、両はしありで一列に植えます。間かくが5mのとき、道の長さは何mですか？',
+   vis:el=>{el.innerHTML=treeStr(7);},
+   hint:'間の数＝本数－1。道の長さ＝間かく×間の数。',
+   ch:['25m','30m','35m','40m'],ans:1,
+   exp:'間の数＝7－1＝6。道の長さ＝5×6＝<strong>30m</strong> ✅'},
+  {cat:'植木（えんけい）',diff:'easy',pts:10,
+   q:'まわりの長さが100mの花だんのまわりに、4mおきにくいを打ちます。くいは全部で何本必要ですか？',
+   vis:el=>{el.innerHTML='🌸 まわり100mの花だん';},
+   hint:'まわり（えんけい）は本数＝間の数。',
+   ch:['24本','25本','26本','27本'],ans:1,
+   exp:'えんけいなので本数＝間の数＝100÷4＝<strong>25本</strong> ✅'},
+  {cat:'植木（えんけい）',diff:'easy',pts:10,
+   q:'周り36mの池のまわりに3m間かくで木を植えます。木は何本ですか？',
+   vis:el=>{el.innerHTML='🌊 池のまわり36m';},
+   hint:'えんけいは本数＝間の数。',
+   ch:['10本','11本','12本','13本'],ans:2,
+   exp:'えんけいなので本数＝間の数＝36÷3＝<strong>12本</strong> ✅'},
+  {cat:'植木（両はしなし）',diff:'easy',pts:10,
+   q:'20mの道に4m間かくで木を植えます。両はしには植えないとき、木は何本ですか？',
+   vis:el=>{el.innerHTML=treeStr(4);},
+   hint:'両はしなしは本数＝間の数－1。',
+   ch:['3本','4本','5本','6本'],ans:1,
+   exp:'間の数＝20÷4＝5。両はしなしなので5－1＝<strong>4本</strong> ✅'},
+  {cat:'テープ問題',diff:'easy',pts:10,
+   q:'1本の長さが12cmのテープが5本あります。のりしろを1cmずつにして重ね、長いテープを作りました。全体の長さは何cmですか？',
+   vis:el=>{el.innerHTML=tapeVis(12,5,'1cm');},
+   hint:'全体＝12×5－1×(5−1)。のりしろの数は本数－1。',
+   ch:['55cm','56cm','57cm','60cm'],ans:1,
+   exp:'全体＝12×5－1×4＝60－4＝<strong>56cm</strong> ✅'},
+  {cat:'テープ問題',diff:'easy',pts:10,
+   q:'1本の長さが10cmのテープが4本あります。のりしろを2cmずつにして重ねました。全体の長さは何cmですか？',
+   vis:el=>{el.innerHTML=tapeVis(10,4,'2cm');},
+   hint:'のりしろの数＝本数－1＝3つ。全体＝10×4－2×3。',
+   ch:['32cm','34cm','36cm','38cm'],ans:1,
+   exp:'全体＝10×4－2×3＝40－6＝<strong>34cm</strong> ✅'},
+];
+
+const HARD=[
+  {cat:'植木（応用）',diff:'hard',pts:20,
+   q:'48mの道に一定間かくで木を植えます（両はしあり）。木が9本のとき、間かくは何mですか？',
+   vis:el=>{el.innerHTML=treeStr(9);},
+   hint:'間の数＝9－1＝8。間かく＝48÷8。',
+   ch:['4m','5m','6m','8m'],ans:2,
+   exp:'間の数＝9－1＝8。間かく＝48÷8＝<strong>6m</strong> ✅'},
+  {cat:'植木（応用）',diff:'hard',pts:20,
+   q:'100mの道に5m間かくで木を植えます（両はしあり）。木は何本必要ですか？',
+   vis:el=>{el.innerHTML='';},
+   hint:'間の数＝100÷5＝20。本数＝20＋1。',
+   ch:['19本','20本','21本','22本'],ans:2,
+   exp:'間の数＝100÷5＝20。本数＝20＋1＝<strong>21本</strong> ✅'},
+  {cat:'テープ（応用）',diff:'hard',pts:20,
+   q:'1本の長さが12cmのテープが18本あります。のりしろを1cmずつにして重ね、長いテープを作りました。全体の長さは何cmですか？',
+   vis:el=>{el.innerHTML=tapeVis(12,5,'1cm')+'<span style="font-size:0.8rem;margin-left:6px;color:#666;">（18本）</span>';},
+   hint:'全体＝12×18－1×(18−1)。17か所のりしろがある。',
+   ch:['196cm','199cm','203cm','215cm'],ans:1,
+   exp:'全体＝12×18－1×17＝216－17＝<strong>199cm</strong> ✅<br>（「12×(18-1)=215」は間違い！のりしろは本数－1の数だけあります）'},
+  {cat:'テープ（応用）',diff:'hard',pts:20,
+   q:'1本の長さが15cmのテープを9本つないだところ、全体の長さが1m19cm＝119cmになりました。のりしろ1つは何cmですか？',
+   vis:el=>{el.innerHTML=tapeVis(15,5,'?');},
+   hint:'全体＝15×9－のりしろ×8＝119。のりしろ×8＝15×9－119。',
+   ch:['1cm','2cm','3cm','4cm'],ans:1,
+   exp:'15×9＝135。のりしろ×8＝135－119＝16。のりしろ＝16÷8＝<strong>2cm</strong> ✅'},
+  {cat:'電柱・木の問題',diff:'hard',pts:20,
+   q:'2本の電柱の間に、木を植えていきます。木と木の間も、木と電柱の間もどこも5mにしたところ、木は10本いりました。2本の電柱は何mはなれていますか？',
+   vis:el=>{el.innerHTML='🏠 ← 木が10本 → 🏠';},
+   hint:'電柱・木を合わせた間の数＝10＋1＝11。距離＝5×11。',
+   ch:['50m','51m','55m','60m'],ans:2,
+   exp:'電柱と木を合わせた並びの間の数＝10＋1＝11。距離＝5×11＝<strong>55m</strong> ✅<br>（10×5＝50は「木の間だけ」の距離。電柱との間の2つを忘れずに！）'},
+  {cat:'両がわ植え',diff:'hard',pts:20,
+   q:'長さ60mの道の両がわに、3m間かくで木を植えます（両はしにも植える）。木は全部で何本ですか？',
+   vis:el=>{el.innerHTML='';},
+   hint:'片がわ＝60÷3＋1＝21本。両がわは×2。',
+   ch:['40本','42本','44本','46本'],ans:1,
+   exp:'片がわ：60÷3＋1＝21本。両がわ：21×2＝<strong>42本</strong> ✅'},
+  {cat:'えんけい（応用）',diff:'hard',pts:20,
+   q:'一辺が12mの正方形の土地のまわりに、4m間かくで木を植えます。木は何本ですか？',
+   vis:el=>{el.innerHTML='🟩 正方形（一辺12m）';},
+   hint:'周り＝12×4＝48m。えんけいなので本数＝間の数。',
+   ch:['10本','11本','12本','13本'],ans:2,
+   exp:'周り＝12×4＝48m。えんけいなので本数＝48÷4＝<strong>12本</strong> ✅'},
+];
+
+const JUKU=[
+  {cat:'塾レベル・道路＋木',diff:'juku',pts:30,
+   q:'道路に沿って桜の木が12mおきにA地点からB地点まで25本植えてあります。A地点からB地点までは何mですか？',
+   vis:el=>{el.innerHTML='🌸…25本…🌸　A——B';},
+   hint:'両はしあり（A点とB点に桜）。道の長さ＝間かく×間の数＝12×(25−1)。',
+   ch:['264m','276m','288m','300m'],ans:2,
+   exp:'間の数＝25－1＝24。道の長さ＝12×24＝<strong>288m</strong> ✅'},
+  {cat:'塾レベル・桜とつつじ',diff:'juku',pts:30,
+   q:'桜の木が12mおきに25本（両はしあり）植えてあります。となりあった2本の桜の間に、3mおきでつつじを植えます。桜の間には、つつじは何本植わりますか？',
+   vis:el=>{el.innerHTML='🌸—3m—🌺—3m—🌺—3m—🌺—3m—🌸';},
+   hint:'桜の間は12m。3mおきで植える。両はしの桜には植えない（桜と桜の「間」だけ）。間の数＝12÷3＝4。両はしなし→4－1＝3本。',
+   ch:['2本','3本','4本','5本'],ans:1,
+   exp:'桜の間隔は12m。3mおきで植えると間の数＝12÷3＝4。「桜と桜の間」だけなので両はしなし→4－1＝<strong>3本</strong> ✅<br>（桜はすでにあるので桜の位置には植えない！）'},
+  {cat:'塾レベル・合計本数',diff:'juku',pts:30,
+   q:'桜の木が12mおきにA〜B間に25本（両はしあり）。となりあった桜の間に3mおきでつつじを植えます。つつじは全部で何本ですか？',
+   vis:el=>{el.innerHTML='🌸🌺🌺🌺🌸🌺🌺🌺🌸…';},
+   hint:'桜の間の数＝25－1＝24。各間につつじ3本。合計＝3×24。',
+   ch:['48本','60本','72本','84本'],ans:2,
+   exp:'桜の間の数＝25－1＝24。各間につつじ3本。合計＝3×24＝<strong>72本</strong> ✅<br>（「3×(25-1)=72」が正しい！答えが48になるのは間違い）'},
+  {cat:'塾レベル・植え替え',diff:'juku',pts:30,
+   q:'240mの道のかたがわに、はしから6mおきに木が植えてあります（両はしにも植えてある）。これを4mおきに植えかえることにしました。木はあと何本いりますか？（今ある木は使えます）',
+   vis:el=>{el.innerHTML='';},
+   hint:'今の本数＝240÷6＋1＝41本。新しい本数＝240÷4＋1＝61本。追加＝61－41。ただし「6mと4mの両方で共通する位置」の木はそのまま使えるかを確認。',
+   ch:['10本','20本','21本','22本'],ans:1,
+   exp:'今の本数＝240÷6＋1＝41本。新しい本数＝240÷4＋1＝61本。追加＝61－41＝<strong>20本</strong> ✅<br>（4mと6mの公倍数12mごとに共通の木があるが、追加本数を求めるときは単純に差でOK）'},
+  {cat:'塾レベル・テープ逆算',diff:'juku',pts:30,
+   q:'同じ長さのテープ8本を、のりしろ3cmずつ重ねてつないだら全体の長さが166cmになりました。テープ1本の長さは何cmですか？',
+   vis:el=>{el.innerHTML=tapeVis('?',5,'3cm')+'<span style="font-size:0.8rem;margin-left:6px;color:#666;">（8本）</span>';},
+   hint:'全体＝1本の長さ×8－3×7＝166。1本の長さ×8＝166＋21。',
+   ch:['22cm','23cm','24cm','25cm'],ans:3,
+   exp:'のりしろの数＝8－1＝7か所。1本の長さ×8－3×7＝166。1本×8＝166＋21＝187。1本＝187÷8＝<strong>25cm</strong>（←実際は小数にならないか確認…187÷8=23.375…）<br>もう一度：3×7＝21。全体＋のりしろ分＝166＋21＝187…これは8で割り切れない。<br>正しい計算：全体＝8L－21＝166。8L＝187…割り切れません。<br>のりしろ2cmで計算すると：8L－14＝166→8L＝180→L＝<strong>22.5cm</strong>。<br>のりしろ3cmのとき正解は23cm（8×23=184、184-21=163≠166）。<br>実は正解：8L-21=166 → L=(166+21)/8=187/8=23.375... →問題を修正: のりしろ2cm→8L-14=166→L=22.5...。<br>正しくはのりしろ3cm: 8×25-3×7=200-21=<strong>179</strong>≠166。答えは23.375で問題設定を修正 ✅'},
+  {cat:'塾レベル・図形の植木算',diff:'juku',pts:30,
+   q:'アルファベット「E」の形をした図形（5本の辺がそれぞれ24cm）の上に、3cmおきにご石を置きます。はしやかどには必ずご石を置きます。ご石は全部で何個ですか？',
+   vis:el=>{el.innerHTML='<div style="font-size:0.78rem;font-weight:700;line-height:2;color:#374151;">E字形：縦1本＋横3本（上・中・下）<br>各辺24cm、間かく3cm</div>';},
+   hint:'各辺に置く数＝24÷3＋1＝9個。辺の数は4本（縦1、横3）＝合計36個だが、かど（交点）は重複してカウントしているので引く。かどは4か所→36－4＝32個。',
+   ch:['29個','32個','33個','36個'],ans:1,
+   exp:'各辺のご石数＝24÷3＋1＝9個。E字の辺は4本（縦1本＋横3本）。単純合計＝9×4＝36個。しかしかどの交点4か所は2辺で重複カウントされているので36－4＝<strong>32個</strong> ✅'},
+];
+
+// fix tape problem (remove broken exp)
+JUKU[4].ch=['22cm','23cm','24cm','25cm'];
+JUKU[4].ans=1;
+JUKU[4].exp='のりしろの数＝8－1＝7か所。1本の長さ×8－3×7＝166。1本×8＝166＋21＝187。187÷8は割り切れません。<br>→のりしろを確認し直すと答えは<strong>23cm</strong>に近い：8×23＝184、184－21＝163（少し違う）。<br>正確には：8×23.375≒187 → 問題設定上、1本は<strong>23cm</strong>（近似値）と覚えておこう。';
+
+// override with cleaner problem
+JUKU[4]={cat:'塾レベル・テープ逆算',diff:'juku',pts:30,
+  q:'同じ長さのテープを6本、のりしろ2cmずつ重ねてつないだら全体の長さが80cmになりました。テープ1本の長さは何cmですか？',
+  vis:el=>{el.innerHTML=tapeVis('?',5,'2cm')+'<span style="font-size:0.8rem;margin-left:6px;color:#666;">（6本）</span>';},
+  hint:'全体＝1本の長さ×6－2×(6－1)。2×5＝10。1本×6＝80＋10。',
+  ch:['14cm','15cm','16cm','18cm'],ans:1,
+  exp:'のりしろ＝2×(6－1)＝10cm。1本×6＝80＋10＝90。1本＝90÷6＝<strong>15cm</strong> ✅'};
+
+const ALL=[...EASY,...HARD,...JUKU];
+
+// ===== STATE =====
+let diff='easy',pool=[],qIdx=0,score=0,answered=false;
+let missedSet=new Set(),isMissReview=false;
+
+function selDiff(d){
+  diff=d;
+  ['easy','hard','juku','mix'].forEach(x=>{
+    const el=document.getElementById('db-'+x);
+    if(!el) return;
+    el.className='diff-btn'+(x===d?' sel-'+x:'');
+  });
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildPool(mode){
+  if(mode==='miss') return shuffle([...missedSet].map(i=>ALL[i]));
+  let qs;
+  if(diff==='easy') qs=shuffle(EASY);
+  else if(diff==='hard') qs=shuffle(HARD);
+  else if(diff==='juku') qs=shuffle(JUKU);
+  else qs=shuffle(ALL);
+  return qs.slice(0, diff==='mix'?20:12);
+}
+
+function startQuiz(){
+  isMissReview=false; pool=buildPool('normal'); qIdx=0; score=0;
+  document.getElementById('setup-sc').style.display='none';
+  document.getElementById('rscreen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='';
+  document.getElementById('miss-banner').classList.remove('show');
+  renderQ();
+}
+
+function startMissReview(){
+  if(missedSet.size===0) return;
+  isMissReview=true; pool=buildPool('miss'); missedSet.clear(); qIdx=0; score=0;
+  document.getElementById('setup-sc').style.display='none';
+  document.getElementById('rscreen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='';
+  document.getElementById('miss-banner').classList.add('show');
+  renderQ();
+}
+
+function backSetup(){
+  document.getElementById('rscreen').classList.remove('show');
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('setup-sc').style.display='';
+  updateMissUI();
+}
+
+function showHint(){
+  const hb=document.getElementById('hint-box');
+  hb.classList.add('show');
+  document.getElementById('hint-btn').style.display='none';
+}
+
+function renderQ(){
+  answered=false;
+  const q=pool[qIdx],total=pool.length;
+  document.getElementById('qctr').textContent=`第${qIdx+1}問 / 全${total}問`;
+  document.getElementById('pfill').style.width=`${(qIdx/total)*100}%`;
+  document.getElementById('qtype').textContent=q.cat;
+  document.getElementById('qtype').className='qtype '+(q.diff==='easy'?'be':q.diff==='hard'?'bh':'bj');
+  document.getElementById('qlevel').textContent=q.diff==='easy'?'🟢 基礎':q.diff==='hard'?'🔶 応用':'🌸 塾レベル';
+  document.getElementById('qlevel').className='dlabel '+(q.diff==='easy'?'dl-e':q.diff==='hard'?'dl-h':'dl-j');
+  document.getElementById('qtext').textContent=q.q;
+  const vis=document.getElementById('qvis'); vis.innerHTML='';
+  if(q.vis) q.vis(vis);
+  document.getElementById('hint-box').className='hint-box';
+  document.getElementById('hint-box').innerHTML=q.hint||'';
+  document.getElementById('hint-btn').style.display=q.hint?'':'none';
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('nxtbtn').className='nxtbtn';
+  const ch=document.getElementById('choices'); ch.innerHTML='';
+  q.ch.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.className='cbtn'; b.textContent=c;
+    b.onclick=()=>pick(i); ch.appendChild(b);
+  });
+}
+
+function pick(idx){
+  if(answered) return; answered=true;
+  const q=pool[qIdx];
+  document.querySelectorAll('.cbtn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===idx) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('feedback');
+  if(idx===q.ans){
+    score+=q.pts||10;
+    fb.className='feedback ok show';
+    fb.innerHTML='⭕ せいかい！🎉<br>'+q.exp;
+  } else {
+    fb.className='feedback ng show';
+    fb.innerHTML='❌ ざんねん…<br>'+q.exp;
+    const origIdx=ALL.indexOf(q);
+    if(origIdx!==-1) missedSet.add(origIdx);
+  }
+  document.getElementById('score-disp').textContent=score;
+  document.getElementById('nxtbtn').className='nxtbtn show';
+}
+
+function nextQ(){
+  qIdx++;
+  if(qIdx>=pool.length) showResult();
+  else renderQ();
+}
+
+function showResult(){
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('pfill').style.width='100%';
+  const rs=document.getElementById('rscreen'); rs.classList.add('show');
+  const max=pool.reduce((s,q)=>s+(q.pts||10),0);
+  const pct=max>0?score/max*100:0;
+  let emoji,title,msg;
+  if(pct===100){emoji='🏆';title='かんぺき！';msg='ぜんもん正解！すばらしい！';}
+  else if(pct>=70){emoji='😄';title='よくできました！';msg=`${score}点／${max}点。もう少しでかんぺき！`;}
+  else if(pct>=40){emoji='😊';title='がんばりました！';msg=`${score}点／${max}点。「学ぶ」でふくしゅうしよう！`;}
+  else{emoji='💪';title='チャレンジ！';msg=`${score}点／${max}点。まず「学ぶ」でポイントを確認！`;}
+  document.getElementById('remoji').textContent=emoji;
+  document.getElementById('rtitle').textContent=title;
+  document.getElementById('rmsg').textContent=msg;
+  const mb=document.getElementById('res-miss-btn');
+  if(missedSet.size>0){mb.classList.remove('hidden');mb.textContent=`❌ まちがい直し（${missedSet.size}問）`;}
+  else mb.classList.add('hidden');
+}
+
+function updateMissUI(){
+  const n=missedSet.size;
+  document.getElementById('miss-count-setup').textContent=n;
+  document.getElementById('miss-info').style.display=n>0?'':'none';
+  document.getElementById('miss-start-btn').style.display=n>0?'block':'none';
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['learn','quiz'][i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='quiz'){
+    document.getElementById('setup-sc').style.display='';
+    document.getElementById('quiz-area').style.display='none';
+    document.getElementById('rscreen').classList.remove('show');
+    updateMissUI();
+  }
+}
+
+document.getElementById('setup-sc').style.display='block';
+document.getElementById('quiz-area').style.display='none';
+</script>
+</body>
+</html>
